@@ -200,8 +200,8 @@ function buildCategoryMenu(categoryName) {
   return {
     type: 'text',
     text:
-      【${categoryName}】\n +
-      ${lines}\n\n +
+      `【${categoryName}】\n\n
+      ${lines}\n\n 
       💡 點餐請輸入「點餐 編號」（例如：點餐 ${items[0].id}）\n +
       `📋 輸入「查詢訂單」看明細，輸入「菜單」回分類總覽。`,
   };

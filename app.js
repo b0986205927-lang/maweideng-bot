@@ -370,7 +370,7 @@ async function sendBossWarning(orderId, reasonText) {
   }
 }
 const app = express();
-app.use(express.json());
+app.use('/api', express.json());
 
 app.get('/api/printer-warnings', (req, res) => {
   const jobs = [...printerPrintQueue];

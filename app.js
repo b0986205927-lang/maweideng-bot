@@ -435,6 +435,7 @@ function sendLanguagePickerFlex(replyToken, activeClient) {
         contents: [
           { type: 'text', text: '請選擇點餐語言', weight: 'bold', size: 'md', color: '#1DB446' },
           { type: 'text', text: 'Vui lòng chọn ngôn ngữ đặt món', size: 'xs', color: '#666666', margin: 'xs' },
+          { type: 'text', text: 'Please select your language', size: 'xs', color: '#666666', margin: 'xs' },
           {
             type: 'button',
             style: 'primary',
@@ -447,6 +448,18 @@ function sendLanguagePickerFlex(replyToken, activeClient) {
               data: 'action=set_lang&lang=zh',
             },
           },
+              {
+      type: 'button',
+      style: 'primary',
+      color: '#2B6CB0',
+      margin: 'sm',
+      height: 'sm',
+      action: {
+        type: 'postback',
+        label: 'English',
+        data: 'action=set_lang&lang=en',
+      },
+    },
           {
             type: 'button',
             style: 'primary',

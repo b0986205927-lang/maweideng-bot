@@ -1214,11 +1214,14 @@ async function handleEvent(event, activeClient) {
     }
 
     if (action === 'set_lang') {
-      const nextLang = params.get('lang') === 'vi' ? 'vi' : 'zh';
+      const rawLang = params.get('lang');
+const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
       userLangDB.set(userId, nextLang);
       return activeClient.replyMessage(event.replyToken, {
         type: 'text',
-        text: t(userId, 'langSwitched'),
+        text: nextLang === 'en'
+  ? 'Switched to English! Type "menu" or "search <keyword>" to order.'
+  : t(userId, 'langSwitched'),
       });
     }
 

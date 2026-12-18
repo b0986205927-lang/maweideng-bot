@@ -185,7 +185,20 @@ const categoryLabelsVi = {
   麵食炸物: 'Mì & Đồ chiên',
   飲料咖啡: 'Đồ uống & Cà phê',
 };
+const categoryLabelsEn = {
+  全部餐點: 'All Items',
+  超值套餐: 'Value Combos',
+  漢堡吐司: 'Burgers & Toast',
+  蛋餅點心: 'Egg Pancakes & Snacks',
+  麵食炸物: 'Noodles & Fried Food',
+  飲料咖啡: 'Drinks & Coffee',
+};
 
+function getCategoryLabel(category, lang) {
+  if (lang === 'en') return categoryLabelsEn[category] || category;
+  if (lang === 'vi') return categoryLabelsVi[category] || category;
+  return category;
+}
 const pickupTimeLabelsVi = {
   '15分鐘後': 'Sau 15 phút',
   '30分鐘後': 'Sau 30 phút',

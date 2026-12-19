@@ -207,17 +207,17 @@ const pickupTimeLabelsVi = {
 };
 
 function formatCategoryName(cat, lang) {
-  return lang === 'vi' && categoryLabelsVi[cat] ? categoryLabelsVi[cat] : cat;
+  if (lang === 'en') return getCategoryLabel(cat, 'en');
+  if (lang === 'vi') return (categoryLabelsVi && categoryLabelsVi[cat]) || cat;
+  return cat;
 }
 
 function formatPickupTime(timeZh, lang) {
   return lang === 'vi' && pickupTimeLabelsVi[timeZh] ? pickupTimeLabelsVi[timeZh] : timeZh;
 }
 
-function formatItemName(item, lang) {
+  if (lang === 'en') return item.name_en || item.name;
   if (lang === 'vi' && item.name_vi) return item.name_vi;
-  return item.name;
-}
 
 const baseMenuDB = [
   { item_id: '1', category: '超值套餐', name: 'A餐：招牌咔啦雞腿堡+薯條+紅茶', name_vi: 'Combo A: Burger gà giòn + Khoai chiên + Hồng trà', price: 115, is_sold_out: false },
@@ -243,14 +243,15 @@ function buildLargeMenuDB(totalCount) {
     const cat = categoriesList[(i - 1) % categoriesList.length];
     const catVi = formatCategoryName(cat, 'vi');
     const price = cat === '超值套餐' ? 95 + (i % 5) * 10 : 35 + (i % 8) * 10;
-    list.push({
-      item_id: String(i),
-      category: cat,
-      name: cat + '精選 #' + i,
-      name_vi: catVi + ' #' + i,
-      price: price,
-      is_sold_out: false,
-    });
+         list.push({
+        item_id: String(i),
+        category: cat,
+        name: cat + '精選 #' + i,
+        name_vi: catVi + ' #' + i,
+        name_en: getCategoryLabel(cat, 'en') + ' #' + i,
+        price: price,
+        is_sold_out: false,
+      });
   }
   return list;
 }

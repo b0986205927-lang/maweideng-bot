@@ -216,8 +216,11 @@ function formatPickupTime(timeZh, lang) {
   return lang === 'vi' && pickupTimeLabelsVi[timeZh] ? pickupTimeLabelsVi[timeZh] : timeZh;
 }
 
+function formatItemName(item, lang) {
   if (lang === 'en') return item.name_en || item.name;
   if (lang === 'vi' && item.name_vi) return item.name_vi;
+  return item.name;
+}
 
 const baseMenuDB = [
   { item_id: '1', category: '超值套餐', name: 'A餐：招牌咔啦雞腿堡+薯條+紅茶', name_vi: 'Combo A: Burger gà giòn + Khoai chiên + Hồng trà', price: 115, is_sold_out: false },

@@ -1318,59 +1318,33 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
       }
       addToCart(userId, item, '');
       const summary = getCartSummary(userId);
-      return activeClient.replyMessage(event.replyToken, {
-        type: 'flex',
-        altText: t(userId, 'addedTitle', { id: item.item_id, name: formatItemName(item, lang) }),
-        contents: {
-          type: 'bubble',
-          body: {
-            type: 'box',
-            layout: 'vertical',
-            contents: [
-              {
-                type: 'text',
-                text: t(userId, 'addedTitle', { id: item.item_id, name: formatItemName(item, lang) }),
-                weight: 'bold',
-                size: 'sm',
-                color: '#1DB446',
-                wrap: true,
-              },
-              {
-                type: 'text',
-                text: t(userId, 'currentTotal', { total: summary.totalAmount }),
-                size: 'sm',
-                margin: 'sm',
-                weight: 'bold',
-              },
-              {
-                type: 'button',
-                style: 'primary',
-                color: '#2A9D8F',
-                margin: 'md',
-                height: 'sm',
-                action: {
-                  type: 'postback',
-                  label: t(userId, 'continueMenu'),
-                  data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + page,
-                },
-              },
-              {
-                type: 'button',
-                style: 'primary',
-                color: '#1DB446',
-                margin: 'sm',
-                height: 'sm',
-                action: {
-                  type: 'postback',
-                  label: t(userId, 'checkoutTimeBtn'),
-                  data: 'action=checkout_time',
-                },
-              },
-            ],
-          },
+  return activeClient.replyMessage(event.replyToken, {
+  type: 'text',
+  text:
+    t(userId, 'addedTitle', { id: item.item_id, name: formatItemName(item, lang) }) +
+    '\n' +
+    t(userId, 'currentTotal', { total: summary.totalAmount }),
+  quickReply: {
+    items: [
+      {
+        type: 'action',
+        action: {
+          type: 'postback',
+          label: lang === 'vi' ? 'Xem thực đơn' : lang === 'en' ? 'Menu' : '繼續看菜單',
+          data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + page,
         },
-      });
-    }
+      },
+      {
+        type: 'action',
+        action: {
+          type: 'postback',
+          label: lang === 'vi' ? 'Thanh toán' : lang === 'en' ? 'Checkout' : '去結帳',
+          data: 'action=checkout_time',
+        },
+      },
+    ],
+  },
+});   
 
     if (action === 'clear_cart') {
       cartDB.delete(userId);

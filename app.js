@@ -268,7 +268,7 @@ function formatPickupTime(timeZh, lang) {
 
 function formatItemName(item, lang) {
   if (lang === 'en') return item.name_en || item.name;
-  if (lang === 'vi' && item.name_vi) return item.name_vi;
+  if (lang === 'vi') return item.name_vi || item.name;
   return item.name;
 }
 
@@ -300,7 +300,7 @@ function buildLargeMenuDB(totalCount) {
         item_id: String(i),
         category: cat,
         name: cat + '精選 #' + i,
-        name_vi: catVi + ' #' + i,
+        name_vi: catVi + ' 精選 #' + i,
         name_en: getCategoryLabel(cat, 'en') + ' #' + i,
         price: price,
         is_sold_out: false,

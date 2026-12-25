@@ -23,6 +23,11 @@ const channels = {
   },
 };
 
+const OWNER_USER_ID = process.env.OWNER_USER_ID;
+const BANK_INFO = process.env.BANK_INFO || '';
+const TWQR_INFO = process.env.TWQR_INFO || '';
+const LINEPAY_PERSONAL_INFO = process.env.LINEPAY_PERSONAL_INFO || '';
+
 function detectChannelKey(rawBody, signature) {
   if (!signature || !rawBody) return null;
   for (const [key, ch] of Object.entries(channels)) {
@@ -67,7 +72,7 @@ const i18n = {
   zh: {
     langSwitched: '已切換為「繁體中文」介面！輸入「我要點餐」或「搜尋 關鍵字」開始點餐。',
     menuTitle: '菜單分類與套餐（共 {count} 項）',
-    menuHint: '可選分類瀏覽，或直接輸入「點餐 編號」、「搜尋 關鍵字」',
+    menuHint: '可選分類瀏覽，或直接輸入「點餐 編號」、「搜尋 關鍵字」。',
     allCat: '全部餐點',
     addBtn: '加購',
     soldOutBtn: '完售',
@@ -76,7 +81,7 @@ const i18n = {
     nextPage: '下一頁',
     switchCat: '切換分類 / 套餐',
     goCheckout: '前往選擇取餐時間',
-    searchHint: '想找哪道菜？請輸入「搜尋 關鍵字」（例如：搜尋 蛋餅、搜尋 奶茶）',
+    searchHint: '想找哪道菜？請輸入「搜尋 關鍵字」（例如：搜尋 蛋餅、搜尋 奶茶）。',
     searchNoResult: '找不到包含「{keyword}」的餐點，請換個關鍵字或輸入「我要點餐」看分類。',
     searchResultTitle: '搜尋「{keyword}」結果（共 {count} 項）',
     addedTitle: '已加入購物車：#{id} {name} x1',
@@ -91,7 +96,7 @@ const i18n = {
     pickupTitle: '請選擇預計取餐時間',
     orderAmount: '目前訂單金額：${total}',
     payMethodTitle: '選擇付款方式',
-    pickupAndTotal: '取餐時間：{time} | 總金額：${total}',
+    pickupAndTotal: '取餐時間：{time}｜總金額：${total}',
     over500Note: '訂單金額滿 $500，轉帳可選擇訂金一半或一次付清；現場付款滿 $500 需先付一半訂金。',
     normalPayNote: '請選擇您的付款方式：',
     payBank: '銀行轉帳 / TWQR',
@@ -113,8 +118,12 @@ const i18n = {
     orderCanceled: '訂單 {id} 已為您取消！若需重新點餐請輸入「我要點餐」。',
     noOrderYet: '您目前還沒有成立的訂單喔！想點餐請輸入「我要點餐」。',
     latestOrderTitle: '您的最新訂單',
+    transferHalfLabel: '訂金一半',
+    transferFullLabel: '全部付清',
+    transferPaidLabel: '已付清',
+    transferLast5Suffix: '末五碼',
   },
-    en: {
+  en: {
     langSwitched: 'Switched to English! Type "menu" or "search <keyword>" to order.',
     menuTitle: 'Menu Categories & Combos ({count} items)',
     menuHint: 'Browse by category, or type an item ID or "search <keyword>".',
@@ -147,7 +156,7 @@ const i18n = {
     payBank: 'Bank Transfer / TWQR',
     payLinePay: 'LINE Pay P2P',
     payCash: 'Pay at store',
-    cashPayLabel: 'Cash',
+    cashPayLabel: 'Cash (at store)',
     cashOver500Title: 'Deposit Notice (Orders over $500)',
     cashOver500Msg: 'Your order total ${total} is over $500; a 50% deposit (${deposit}) is required.',
     cashOver500Btn: 'Confirm ${deposit} deposit & place order',
@@ -163,11 +172,15 @@ const i18n = {
     orderCanceled: 'Order {id} has been canceled. Type "menu" to order again.',
     noOrderYet: 'You have no orders yet. Type "menu" to start ordering.',
     latestOrderTitle: 'Latest Order',
+    transferHalfLabel: '50% deposit',
+    transferFullLabel: 'Full payment',
+    transferPaidLabel: 'Paid in full',
+    transferLast5Suffix: 'last 5 digits',
   },
-  vi: { 
+  vi: {
     langSwitched: 'Đã chuyển sang Tiếng Việt! Nhập "Đặt món" hoặc "tìm từ khóa" để chọn món.',
     menuTitle: 'Danh mục thực đơn & Combo ({count} món)',
-    menuHint: 'Chọn danh mục hoặc nhập "點餐 số", "tìm từ khóa"',
+    menuHint: 'Chọn danh mục hoặc nhập "點餐 số", "tìm từ khóa".',
     allCat: 'Tất cả món ăn',
     addBtn: 'Thêm',
     soldOutBtn: 'Hết món',
@@ -197,7 +210,7 @@ const i18n = {
     payBank: 'CK ngân hàng / TWQR',
     payLinePay: 'CK LINE Pay',
     payCash: 'Tiền mặt tại quầy',
-    cashPayLabel: 'Tiền mặt',
+    cashPayLabel: 'Tiền mặt (tại quầy)',
     cashOver500Title: 'Nhắc cọc 50% cho đơn tiền mặt từ $500',
     cashOver500Msg: 'Đơn hàng ${total} từ $500 trở lên, thanh toán tiền mặt cần cọc trước 50% (${deposit}).',
     cashOver500Btn: 'Đồng ý cọc 50% (${deposit}) & Đặt đơn',
@@ -213,12 +226,18 @@ const i18n = {
     orderCanceled: 'Đã hủy đơn {id}! Nhập "Đặt món" nếu muốn đặt lại.',
     noOrderYet: 'Bạn chưa có đơn hàng nào! Nhập "Đặt món" để đặt món.',
     latestOrderTitle: 'Đơn hàng mới nhất của bạn',
+    transferHalfLabel: 'Cọc 50%',
+    transferFullLabel: 'Thanh toán đủ',
+    transferPaidLabel: 'Đã thanh toán đủ',
+    transferLast5Suffix: '5 số cuối',
   },
 };
 
 function t(userId, key, vars) {
   const lang = getUserLang(userId);
-  let text = (i18n[lang] && i18n[lang][key]) || i18n.zh[key] || key;
+  const dict = i18n[lang] || i18n.zh;
+  const fallbackKey = Object.keys(i18n.zh).find((k) => k.toLowerCase() === String(key).toLowerCase()) || key;
+  let text = dict[key] || dict[fallbackKey] || i18n.zh[key] || i18n.zh[fallbackKey] || key;
   if (vars) {
     Object.keys(vars).forEach(function (k) {
       text = text.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
@@ -226,7 +245,6 @@ function t(userId, key, vars) {
   }
   return text;
 }
-
 const categoryLabelsVi = {
   全部餐點: 'Tất cả món ăn',
   超值套餐: 'Combo tiết kiệm',
@@ -235,6 +253,7 @@ const categoryLabelsVi = {
   麵食炸物: 'Mì & Đồ chiên',
   飲料咖啡: 'Đồ uống & Cà phê',
 };
+
 const categoryLabelsEn = {
   全部餐點: 'All Items',
   超值套餐: 'Value Combos',
@@ -249,6 +268,14 @@ function getCategoryLabel(category, lang) {
   if (lang === 'vi') return categoryLabelsVi[category] || category;
   return category;
 }
+
+const pickupTimeLabelsEn = {
+  '15分鐘後': 'In 15 mins',
+  '30分鐘後': 'In 30 mins',
+  '45分鐘後': 'In 45 mins',
+  '1小時後': 'In 1 hour',
+};
+
 const pickupTimeLabelsVi = {
   '15分鐘後': 'Sau 15 phút',
   '30分鐘後': 'Sau 30 phút',
@@ -258,34 +285,36 @@ const pickupTimeLabelsVi = {
 
 function formatCategoryName(cat, lang) {
   if (lang === 'en') return getCategoryLabel(cat, 'en');
-  if (lang === 'vi') return (categoryLabelsVi && categoryLabelsVi[cat]) || cat;
+  if (lang === 'vi') return categoryLabelsVi[cat] || cat;
   return cat;
 }
 
 function formatPickupTime(timeZh, lang) {
-  return lang === 'vi' && pickupTimeLabelsVi[timeZh] ? pickupTimeLabelsVi[timeZh] : timeZh;
+  if (lang === 'en' && pickupTimeLabelsEn[timeZh]) return pickupTimeLabelsEn[timeZh];
+  if (lang === 'vi' && pickupTimeLabelsVi[timeZh]) return pickupTimeLabelsVi[timeZh];
+  return timeZh;
 }
 
 function formatItemName(item, lang) {
+  if (!item) return '';
   if (lang === 'en') return item.name_en || item.name;
   if (lang === 'vi') return item.name_vi || item.name;
   return item.name;
 }
-
 const baseMenuDB = [
-  { item_id: '1', category: '超值套餐', name: 'A餐：招牌咔啦雞腿堡+薯條+紅茶', name_vi: 'Combo A: Burger gà giòn + Khoai chiên + Hồng trà', price: 115, is_sold_out: false },
-  { item_id: '2', category: '超值套餐', name: 'B餐：厚切豬排蛋吐司+雞塊+奶茶', name_vi: 'Combo B: Bánh mì heo chiên trứng + Gà viên + Trà sữa', price: 105, is_sold_out: false },
-  { item_id: '3', category: '超值套餐', name: 'C餐：培根起司堡+煎餃+紅茶', name_vi: 'Combo C: Burger thịt xông khói phô mai + Há cảo + Hồng trà', price: 110, is_sold_out: false },
-  { item_id: '4', category: '漢堡吐司', name: '招牌咔啦雞腿堡', name_vi: 'Burger đùi gà giòn đặc biệt', price: 75, is_sold_out: false },
-  { item_id: '5', category: '漢堡吐司', name: '厚切豬排蛋吐司', name_vi: 'Bánh mì nướng thịt heo dày + trứng', price: 65, is_sold_out: false },
-  { item_id: '6', category: '蛋餅點心', name: '原味手工蛋餅', name_vi: 'Bánh trứng cuộn truyền thống', price: 35, is_sold_out: false },
-  { item_id: '7', category: '蛋餅點心', name: '薯餅起司蛋餅', name_vi: 'Bánh trứng khoai tây chiên & phô mai', price: 55, is_sold_out: false },
-  { item_id: '8', category: '蛋餅點心', name: '黃金甜不辣', name_vi: 'Chả cá chiên giòn kiểu Đài Loan', price: 50, is_sold_out: false },
-  { item_id: '9', category: '麵食炸物', name: '咖哩炒烏龍麵', name_vi: 'Mì udon xào cà ri', price: 85, is_sold_out: false },
-  { item_id: '10', category: '麵食炸物', name: '脆薯（中）', name_vi: 'Khoai tây chiên giòn (vừa)', price: 40, is_sold_out: false },
-  { item_id: '11', category: '飲料咖啡', name: '古早味紅茶', name_vi: 'Hồng trà truyền thống', price: 30, is_sold_out: false },
-  { item_id: '12', category: '飲料咖啡', name: '鮮奶茶', name_vi: 'Trà sữa tươi', price: 50, is_sold_out: false },
-  { item_id: '13', category: '飲料咖啡', name: '研磨美式咖啡', name_vi: 'Cà phê Mỹ nguyên chất', price: 45, is_sold_out: false },
+  { item_id: '1', category: '超值套餐', name: 'A餐：招牌咔啦雞腿堡+薯條+紅茶', name_en: 'Combo A: Crispy Chicken Burger + Fries + Black Tea', name_vi: 'Combo A: Burger gà giòn + Khoai chiên + Hồng trà', price: 115, is_sold_out: false },
+  { item_id: '2', category: '超值套餐', name: 'B餐：厚切豬排蛋吐司+雞塊+奶茶', name_en: 'Combo B: Pork Egg Toast + Nuggets + Milk Tea', name_vi: 'Combo B: Bánh mì heo chiên trứng + Gà viên + Trà sữa', price: 105, is_sold_out: false },
+  { item_id: '3', category: '超值套餐', name: 'C餐：培根起司堡+熱狗+紅茶', name_en: 'Combo C: Bacon Cheese Burger + Hot Dog + Black Tea', name_vi: 'Combo C: Burger thịt xông khói phô mai + Xúc xích + Hồng trà', price: 110, is_sold_out: false },
+  { item_id: '4', category: '漢堡吐司', name: '招牌咔啦雞腿堡', name_en: 'Signature Crispy Chicken Burger', name_vi: 'Burger đùi gà giòn đặc biệt', price: 75, is_sold_out: false },
+  { item_id: '5', category: '漢堡吐司', name: '厚切豬排蛋吐司', name_en: 'Thick-Cut Pork & Egg Toast', name_vi: 'Bánh mì nướng thịt heo dày + trứng', price: 65, is_sold_out: false },
+  { item_id: '6', category: '蛋餅點心', name: '原味手工蛋餅', name_en: 'Classic Hand-Rolled Egg Pancake', name_vi: 'Bánh trứng cuộn truyền thống', price: 35, is_sold_out: false },
+  { item_id: '7', category: '蛋餅點心', name: '薯餅起司蛋餅', name_en: 'Hash Brown & Cheese Egg Pancake', name_vi: 'Bánh trứng khoai tây chiên & phô mai', price: 55, is_sold_out: false },
+  { item_id: '8', category: '蛋餅點心', name: '黃金甜不辣', name_en: 'Golden Tempura (Taiwanese)', name_vi: 'Chả cá chiên giòn kiểu Đài Loan', price: 50, is_sold_out: false },
+  { item_id: '9', category: '麵食炸物', name: '咖哩炒烏龍麵', name_en: 'Curry Stir-Fried Udon', name_vi: 'Mì udon xào cà ri', price: 85, is_sold_out: false },
+  { item_id: '10', category: '麵食炸物', name: '脆薯（中）', name_en: 'Crispy Fries (Medium)', name_vi: 'Khoai tây chiên giòn (vừa)', price: 40, is_sold_out: false },
+  { item_id: '11', category: '飲料咖啡', name: '古早味紅茶', name_en: 'Traditional Black Tea', name_vi: 'Hồng trà truyền thống', price: 30, is_sold_out: false },
+  { item_id: '12', category: '飲料咖啡', name: '鮮奶茶', name_en: 'Fresh Milk Tea', name_vi: 'Trà sữa tươi', price: 50, is_sold_out: false },
+  { item_id: '13', category: '飲料咖啡', name: '研磨美式咖啡', name_en: 'Fresh Brewed Americano', name_vi: 'Cà phê Mỹ nguyên chất', price: 45, is_sold_out: false },
 ];
 
 const categoriesList = ['超值套餐', '漢堡吐司', '蛋餅點心', '麵食炸物', '飲料咖啡'];
@@ -295,28 +324,29 @@ function buildLargeMenuDB(totalCount) {
   for (let i = list.length + 1; i <= totalCount; i++) {
     const cat = categoriesList[(i - 1) % categoriesList.length];
     const catVi = formatCategoryName(cat, 'vi');
+    const catEn = getCategoryLabel(cat, 'en');
     const price = cat === '超值套餐' ? 95 + (i % 5) * 10 : 35 + (i % 8) * 10;
-         list.push({
-        item_id: String(i),
-        category: cat,
-        name: cat + '精選 #' + i,
-        name_vi: catVi + ' 精選 #' + i,
-        name_en: getCategoryLabel(cat, 'en') + ' #' + i,
-        price: price,
-        is_sold_out: false,
-      });
+    list.push({
+      item_id: String(i),
+      category: cat,
+      name: cat + ' 精選 #' + i,
+      name_en: catEn + ' Special #' + i,
+      name_vi: catVi + ' Đặc biệt #' + i,
+      price: price,
+      is_sold_out: false,
+    });
   }
   return list;
 }
 
 const menuDB = buildLargeMenuDB(150);
-const ITEMS_PER_PAGE = 10;
+const ITEMS_PER_PAGE = 8;
+
 const cartDB = new Map();
 const pendingDepositDB = new Map();
 const ordersDB = [];
 const pickupCodesDB = new Map();
 let linePickupSeq = 0;
-
 function normalizeCode(rawCode) {
   return String(rawCode || '').trim().toUpperCase();
 }
@@ -342,7 +372,6 @@ function verifyPickupCode(rawCode, sourceHint) {
   if (!cleanCode) {
     return { ok: false, duplicate: false, beep: true, message: '請提供有效的取餐號碼' };
   }
-
   let record = pickupCodesDB.get(cleanCode);
   if (!record) {
     record = {
@@ -362,7 +391,6 @@ function verifyPickupCode(rawCode, sourceHint) {
       record: record,
     };
   }
-
   if (record.verified) {
     record.verifyCount += 1;
     const warnMsg =
@@ -373,7 +401,6 @@ function verifyPickupCode(rawCode, sourceHint) {
       '）已核銷過，累計第 ' +
       record.verifyCount +
       ' 次掃描';
-
     printerPrintQueue.push({
       id: Date.now(),
       title: '⚠️ 重複取餐警告 - 嗶嗶提醒',
@@ -382,7 +409,6 @@ function verifyPickupCode(rawCode, sourceHint) {
       time: new Date().toLocaleTimeString('zh-TW', { hour12: false }),
       beep: true,
     });
-
     return {
       ok: false,
       duplicate: true,
@@ -391,11 +417,9 @@ function verifyPickupCode(rawCode, sourceHint) {
       record: record,
     };
   }
-
   record.verified = true;
   record.verifiedAt = new Date().toISOString();
   record.verifyCount += 1;
-
   return {
     ok: true,
     duplicate: false,
@@ -436,6 +460,7 @@ async function sendBossWarning(orderId, reasonText) {
     console.log('[LINE已鎖定] 滿 190 則，已轉出單機列印警告：單號 ' + orderId);
   }
 }
+
 const app = express();
 app.use('/api', express.json());
 
@@ -451,7 +476,6 @@ app.post('/api/verify-pickup', (req, res) => {
   const result = verifyPickupCode(code, source);
   res.status(result.ok ? 200 : 409).json(result);
 });
-
 function addToCart(userId, item, options) {
   const opt = options || '';
   const cart = cartDB.get(userId) || [];
@@ -464,6 +488,7 @@ function addToCart(userId, item, options) {
     cart.push({
       item_id: item.item_id,
       name: item.name,
+      name_en: item.name_en || item.name,
       name_vi: item.name_vi || item.name,
       price: item.price,
       qty: 1,
@@ -482,7 +507,7 @@ function getCartSummary(userId) {
     totalAmount += subtotal;
     const optText = item.options ? '(' + item.options + ')' : '';
     const displayName = formatItemName(item, lang);
-    return '・[' + item.item_id + '] ' + displayName + optText + ' x ' + item.qty + ' = $' + subtotal;
+    return '[' + item.item_id + '] ' + displayName + optText + ' x' + item.qty + ' - $' + subtotal;
   });
   return {
     list: list,
@@ -490,6 +515,7 @@ function getCartSummary(userId) {
     summaryText: lines.length ? lines.join('\n') : t(userId, 'cartEmpty'),
   };
 }
+
 function sendLanguagePickerFlex(replyToken, activeClient) {
   return activeClient.replyMessage(replyToken, {
     type: 'flex',
@@ -509,35 +535,23 @@ function sendLanguagePickerFlex(replyToken, activeClient) {
             color: '#1DB446',
             margin: 'md',
             height: 'sm',
-            action: {
-              type: 'postback',
-              label: '🇹🇼 繁體中文',
-              data: 'action=set_lang&lang=zh',
-            },
+            action: { type: 'postback', label: 'tw 繁體中文', data: 'action=set_lang&lang=zh' },
           },
-              {
-      type: 'button',
-      style: 'primary',
-      color: '#2B6CB0',
-      margin: 'sm',
-      height: 'sm',
-      action: {
-        type: 'postback',
-        label: 'English',
-        data: 'action=set_lang&lang=en',
-      },
-    },
+          {
+            type: 'button',
+            style: 'primary',
+            color: '#2B6CB0',
+            margin: 'sm',
+            height: 'sm',
+            action: { type: 'postback', label: 'English', data: 'action=set_lang&lang=en' },
+          },
           {
             type: 'button',
             style: 'primary',
             color: '#E63946',
             margin: 'sm',
             height: 'sm',
-            action: {
-              type: 'postback',
-              label: '🇻🇳 Tiếng Việt',
-              data: 'action=set_lang&lang=vi',
-            },
+            action: { type: 'postback', label: 'vn Tiếng Việt', data: 'action=set_lang&lang=vi' },
           },
         ],
       },
@@ -561,7 +575,6 @@ function sendCategoryPickerFlex(replyToken, userId, activeClient) {
       },
     };
   });
-
   return activeClient.replyMessage(replyToken, {
     type: 'flex',
     altText: t(userId, 'menuTitle', { count: menuDB.length }),
@@ -571,39 +584,22 @@ function sendCategoryPickerFlex(replyToken, userId, activeClient) {
         type: 'box',
         layout: 'vertical',
         contents: [
-          {
-            type: 'text',
-            text: t(userId, 'menuTitle', { count: menuDB.length }),
-            weight: 'bold',
-            size: 'md',
-            color: '#1DB446',
-            wrap: true,
-          },
-          {
-            type: 'text',
-            text: t(userId, 'menuHint'),
-            size: 'xs',
-            color: '#666666',
-            margin: 'xs',
-            wrap: true,
-          },
+          { type: 'text', text: t(userId, 'menuTitle', { count: menuDB.length }), weight: 'bold', size: 'md', color: '#1DB446', wrap: true },
+          { type: 'text', text: t(userId, 'menuHint'), size: 'xs', color: '#666666', margin: 'xs', wrap: true },
           { type: 'separator', margin: 'md' },
         ].concat(catButtons),
       },
     },
   });
 }
-
 function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
   const lang = getUserLang(userId);
   const cat = category || '全部餐點';
-  const filtered =
-    cat === '全部餐點'
-      ? menuDB
-      : menuDB.filter(function (m) {
-          return m.category === cat;
-        });
-
+  const filtered = cat === '全部餐點'
+    ? menuDB
+    : menuDB.filter(function (m) {
+        return m.category === cat;
+      });
   const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
   const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages);
   const startIdx = (safePage - 1) * ITEMS_PER_PAGE;
@@ -622,16 +618,10 @@ function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
           layout: 'vertical',
           flex: 3,
           contents: [
+            { type: 'text', text: '#' + m.item_id + ' ' + itemLabel, weight: 'bold', size: 'xs', wrap: true },
             {
               type: 'text',
-              text: '#' + m.item_id + ' ' + itemLabel,
-              weight: 'bold',
-              size: 'xs',
-              wrap: true,
-            },
-            {
-              type: 'text',
-              text: m.is_sold_out ? t(userId, 'soldOutText') : '$' + m.price + ' ・ ' + catLabel,
+              text: m.is_sold_out ? t(userId, 'soldOutText') : '$' + m.price + ' · ' + catLabel,
               size: 'xs',
               color: m.is_sold_out ? '#E63946' : '#666666',
               margin: 'xs',
@@ -667,11 +657,7 @@ function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
       style: 'secondary',
       height: 'sm',
       flex: 1,
-      action: {
-        type: 'postback',
-        label: t(userId, 'prevPage'),
-        data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + (safePage - 1),
-      },
+      action: { type: 'postback', label: t(userId, 'prevPage'), data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + (safePage - 1) },
     });
   }
   if (safePage < totalPages) {
@@ -680,34 +666,20 @@ function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
       style: 'secondary',
       height: 'sm',
       flex: 1,
-      action: {
-        type: 'postback',
-        label: t(userId, 'nextPage'),
-        data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + (safePage + 1),
-      },
+      action: { type: 'postback', label: t(userId, 'nextPage'), data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + (safePage + 1) },
     });
   }
 
   const footerContents = [];
   if (navButtons.length > 0) {
-    footerContents.push({
-      type: 'box',
-      layout: 'horizontal',
-      spacing: 'sm',
-      margin: 'md',
-      contents: navButtons,
-    });
+    footerContents.push({ type: 'box', layout: 'horizontal', spacing: 'sm', margin: 'md', contents: navButtons });
   }
   footerContents.push({
     type: 'button',
     style: 'secondary',
     margin: 'sm',
     height: 'sm',
-    action: {
-      type: 'postback',
-      label: t(userId, 'switchCat'),
-      data: 'action=open_menu',
-    },
+    action: { type: 'postback', label: t(userId, 'switchCat'), data: 'action=open_menu' },
   });
   footerContents.push({
     type: 'button',
@@ -715,11 +687,7 @@ function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
     color: '#2A9D8F',
     margin: 'sm',
     height: 'sm',
-    action: {
-      type: 'postback',
-      label: t(userId, 'goCheckout'),
-      data: 'action=checkout_time',
-    },
+    action: { type: 'postback', label: t(userId, 'goCheckout'), data: 'action=checkout_time' },
   });
 
   return activeClient.replyMessage(replyToken, {
@@ -731,13 +699,7 @@ function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
         type: 'box',
         layout: 'vertical',
         contents: [
-          {
-            type: 'text',
-            text: formatCategoryName(cat, lang) + ' (' + safePage + '/' + totalPages + ')',
-            weight: 'bold',
-            size: 'md',
-            color: '#1DB446',
-          },
+          { type: 'text', text: formatCategoryName(cat, lang) + ' (' + safePage + '/' + totalPages + ')', weight: 'bold', size: 'md', color: '#1DB446' },
           { type: 'separator', margin: 'md' },
         ]
           .concat(itemBoxes)
@@ -750,22 +712,19 @@ function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
 function sendSearchResultsFlex(replyToken, userId, keyword, activeClient) {
   const lang = getUserLang(userId);
   const kw = String(keyword || '').trim().toLowerCase();
-
   if (!kw) {
-    return activeClient.replyMessage(replyToken, {
-      type: 'text',
-      text: t(userId, 'searchHint'),
-    });
+    return activeClient.replyMessage(replyToken, { type: 'text', text: t(userId, 'searchHint') });
   }
-
   const matched = menuDB
     .filter(function (m) {
       const zhName = String(m.name || '').toLowerCase();
+      const enName = String(m.name_en || '').toLowerCase();
       const viName = String(m.name_vi || '').toLowerCase();
       const catName = String(m.category || '').toLowerCase();
       const catVi = String(formatCategoryName(m.category, 'vi') || '').toLowerCase();
       return (
         zhName.indexOf(kw) !== -1 ||
+        enName.indexOf(kw) !== -1 ||
         viName.indexOf(kw) !== -1 ||
         catName.indexOf(kw) !== -1 ||
         catVi.indexOf(kw) !== -1 ||
@@ -775,10 +734,7 @@ function sendSearchResultsFlex(replyToken, userId, keyword, activeClient) {
     .slice(0, 10);
 
   if (matched.length === 0) {
-    return activeClient.replyMessage(replyToken, {
-      type: 'text',
-      text: t(userId, 'searchNoResult', { keyword: keyword }),
-    });
+    return activeClient.replyMessage(replyToken, { type: 'text', text: t(userId, 'searchNoResult', { keyword: keyword }) });
   }
 
   const resultBoxes = matched.map(function (m) {
@@ -793,13 +749,7 @@ function sendSearchResultsFlex(replyToken, userId, keyword, activeClient) {
           layout: 'vertical',
           flex: 3,
           contents: [
-            {
-              type: 'text',
-              text: '#' + m.item_id + ' ' + itemLabel,
-              weight: 'bold',
-              size: 'xs',
-              wrap: true,
-            },
+            { type: 'text', text: '#' + m.item_id + ' ' + itemLabel, weight: 'bold', size: 'xs', wrap: true },
             {
               type: 'text',
               text: m.is_sold_out ? t(userId, 'soldOutText') : '$' + m.price,
@@ -818,12 +768,7 @@ function sendSearchResultsFlex(replyToken, userId, keyword, activeClient) {
           action: {
             type: 'postback',
             label: m.is_sold_out ? t(userId, 'soldOutBtn') : t(userId, 'addBtn'),
-            data:
-              'action=add_item&item_id=' +
-              encodeURIComponent(m.item_id) +
-              '&cat=' +
-              encodeURIComponent(m.category) +
-              '&page=1',
+            data: 'action=add_item&item_id=' + encodeURIComponent(m.item_id) + '&cat=' + encodeURIComponent(m.category) + '&page=1',
           },
         },
       ],
@@ -839,14 +784,7 @@ function sendSearchResultsFlex(replyToken, userId, keyword, activeClient) {
         type: 'box',
         layout: 'vertical',
         contents: [
-          {
-            type: 'text',
-            text: t(userId, 'searchResultTitle', { keyword: keyword, count: matched.length }),
-            weight: 'bold',
-            size: 'md',
-            color: '#1DB446',
-            wrap: true,
-          },
+          { type: 'text', text: t(userId, 'searchResultTitle', { keyword: keyword, count: matched.length }), weight: 'bold', size: 'md', color: '#1DB446', wrap: true },
           { type: 'separator', margin: 'md' },
         ].concat(resultBoxes),
       },
@@ -868,35 +806,21 @@ function sendCartFlex(replyToken, userId, headerTitle, activeClient) {
           { type: 'text', text: title, weight: 'bold', size: 'lg', color: '#2A9D8F' },
           { type: 'separator', margin: 'md' },
           { type: 'text', text: summary.summaryText, size: 'sm', margin: 'md', wrap: true },
-          {
-            type: 'text',
-            text: t(userId, 'totalLabel', { total: summary.totalAmount }),
-            weight: 'bold',
-            size: 'md',
-            margin: 'md',
-          },
+          { type: 'text', text: t(userId, 'totalLabel', { total: summary.totalAmount }), weight: 'bold', size: 'md', margin: 'md' },
           {
             type: 'button',
             style: 'primary',
             color: '#1DB446',
             margin: 'lg',
             height: 'sm',
-            action: {
-              type: 'postback',
-              label: t(userId, 'goCheckout'),
-              data: 'action=checkout_time',
-            },
+            action: { type: 'postback', label: t(userId, 'goCheckout'), data: 'action=checkout_time' },
           },
           {
             type: 'button',
             style: 'secondary',
             margin: 'sm',
             height: 'sm',
-            action: {
-              type: 'postback',
-              label: t(userId, 'clearCartBtn'),
-              data: 'action=clear_cart',
-            },
+            action: { type: 'postback', label: t(userId, 'clearCartBtn'), data: 'action=clear_cart' },
           },
         ],
       },
@@ -908,12 +832,8 @@ function sendPickupTimeFlex(replyToken, userId, activeClient) {
   const lang = getUserLang(userId);
   const summary = getCartSummary(userId);
   if (!summary.list.length || summary.totalAmount <= 0) {
-    return activeClient.replyMessage(replyToken, {
-      type: 'text',
-      text: t(userId, 'cartEmpty'),
-    });
+    return activeClient.replyMessage(replyToken, { type: 'text', text: t(userId, 'cartEmpty') });
   }
-
   const times = ['15分鐘後', '30分鐘後', '45分鐘後', '1小時後'];
   const buttons = times.map(function (timeZh) {
     return {
@@ -940,12 +860,7 @@ function sendPickupTimeFlex(replyToken, userId, activeClient) {
         layout: 'vertical',
         contents: [
           { type: 'text', text: t(userId, 'pickupTitle'), weight: 'bold', size: 'lg', color: '#2A9D8F', wrap: true },
-          {
-            type: 'text',
-            text: t(userId, 'orderAmount', { total: summary.totalAmount }),
-            size: 'sm',
-            margin: 'sm',
-          },
+          { type: 'text', text: t(userId, 'orderAmount', { total: summary.totalAmount }), size: 'sm', margin: 'sm' },
         ].concat(buttons),
       },
     },
@@ -956,7 +871,6 @@ function sendPaymentMethodFlex(replyToken, userId, pickupTime, totalAmount, isOv
   const lang = getUserLang(userId);
   const overFlag = isOver500 ? '1' : '0';
   const noteText = isOver500 ? t(userId, 'over500Note') : t(userId, 'normalPayNote');
-
   return activeClient.replyMessage(replyToken, {
     type: 'flex',
     altText: t(userId, 'payMethodTitle'),
@@ -987,13 +901,7 @@ function sendPaymentMethodFlex(replyToken, userId, pickupTime, totalAmount, isOv
             action: {
               type: 'postback',
               label: t(userId, 'payBank'),
-              data:
-                'action=pay_method&time=' +
-                encodeURIComponent(pickupTime) +
-                '&method=' +
-                encodeURIComponent('銀行轉帳 / TWQR') +
-                '&over500=' +
-                overFlag,
+              data: 'action=pay_method&time=' + encodeURIComponent(pickupTime) + '&method=bank&over500=' + overFlag,
             },
           },
           {
@@ -1005,13 +913,7 @@ function sendPaymentMethodFlex(replyToken, userId, pickupTime, totalAmount, isOv
             action: {
               type: 'postback',
               label: t(userId, 'payLinePay'),
-              data:
-                'action=pay_method&time=' +
-                encodeURIComponent(pickupTime) +
-                '&method=' +
-                encodeURIComponent('LINE Pay 個人轉帳') +
-                '&over500=' +
-                overFlag,
+              data: 'action=pay_method&time=' + encodeURIComponent(pickupTime) + '&method=linepay&over500=' + overFlag,
             },
           },
           {
@@ -1028,22 +930,18 @@ function sendPaymentMethodFlex(replyToken, userId, pickupTime, totalAmount, isOv
         ],
       },
     },
-  }); 
+  });
 }
 function sendTransferOptionsFlex(replyToken, userId, pickupTime, totalAmount, method, isOver500, activeClient) {
   const deposit = Math.ceil(totalAmount * 0.5);
-  const bankInfo = typeof BANK_INFO !== 'undefined' ? BANK_INFO : '';
-  const twqrInfo = typeof TWQR_INFO !== 'undefined' ? TWQR_INFO : '';
-  const linepayInfo = typeof LINEPAY_PERSONAL_INFO !== 'undefined' ? LINEPAY_PERSONAL_INFO : '';
-
-  const detailText =
-    method === 'LINE Pay 個人轉帳'
-      ? linepayInfo
-      : bankInfo + '\n' + twqrInfo;
-
+  const bankInfo = BANK_INFO || '';
+  const twqrInfo = TWQR_INFO || '';
+  const payInfo = LINEPAY_PERSONAL_INFO || '';
+  const methodLabel = method === 'linepay' ? t(userId, 'payLinePay') : t(userId, 'payBank');
+  const infoText = method === 'linepay' ? payInfo : [bankInfo, twqrInfo].filter(Boolean).join('\n');
   const amountText = isOver500
-    ? '・50% / $' + deposit + '\n・100% / $' + totalAmount
-    : '・$' + totalAmount;
+    ? t(userId, 'transferHalfLabel') + ' $' + deposit + '\n' + t(userId, 'transferFullLabel') + ' $' + totalAmount
+    : t(userId, 'transferFullLabel') + ' $' + totalAmount;
 
   const buttons = isOver500
     ? [
@@ -1055,12 +953,12 @@ function sendTransferOptionsFlex(replyToken, userId, pickupTime, totalAmount, me
           height: 'sm',
           action: {
             type: 'postback',
-            label: '50% $' + deposit,
+            label: t(userId, 'transferHalfLabel') + ' $' + deposit,
             data:
               'action=ask_last5&time=' +
               encodeURIComponent(pickupTime) +
               '&label=' +
-              encodeURIComponent(method + ' - 訂金一半 $' + deposit),
+              encodeURIComponent(methodLabel + ' - ' + t(userId, 'transferHalfLabel') + ' $' + deposit),
           },
         },
         {
@@ -1071,12 +969,12 @@ function sendTransferOptionsFlex(replyToken, userId, pickupTime, totalAmount, me
           height: 'sm',
           action: {
             type: 'postback',
-            label: '100% $' + totalAmount,
+            label: t(userId, 'transferFullLabel') + ' $' + totalAmount,
             data:
               'action=ask_last5&time=' +
               encodeURIComponent(pickupTime) +
               '&label=' +
-              encodeURIComponent(method + ' - 全部付清 $' + totalAmount),
+              encodeURIComponent(methodLabel + ' - ' + t(userId, 'transferFullLabel') + ' $' + totalAmount),
           },
         },
       ]
@@ -1089,34 +987,33 @@ function sendTransferOptionsFlex(replyToken, userId, pickupTime, totalAmount, me
           height: 'sm',
           action: {
             type: 'postback',
-            label: '$' + totalAmount,
+            label: t(userId, 'transferFullLabel') + ' $' + totalAmount,
             data:
               'action=ask_last5&time=' +
               encodeURIComponent(pickupTime) +
               '&label=' +
-              encodeURIComponent(method + ' - 已付清 $' + totalAmount),
+              encodeURIComponent(methodLabel + ' - ' + t(userId, 'transferPaidLabel') + ' $' + totalAmount),
           },
         },
       ];
 
+  const contents = [
+    { type: 'text', text: methodLabel, weight: 'bold', size: 'lg', color: '#E63946', wrap: true },
+    { type: 'text', text: '$' + totalAmount + '\n' + amountText, size: 'sm', margin: 'md', wrap: true },
+  ];
+  if (infoText) {
+    contents.push({ type: 'text', text: infoText, size: 'xs', color: '#666666', margin: 'md', wrap: true });
+  }
+
   return activeClient.replyMessage(replyToken, {
     type: 'flex',
-    altText: method,
+    altText: methodLabel,
     contents: {
       type: 'bubble',
       body: {
         type: 'box',
         layout: 'vertical',
-        contents: [
-          { type: 'text', text: method, weight: 'bold', size: 'lg', color: '#E63946' },
-          {
-            type: 'text',
-            text: '$' + totalAmount + '\n' + amountText + '\n\n' + detailText,
-            size: 'sm',
-            margin: 'md',
-            wrap: true,
-          },
-        ].concat(buttons),
+        contents: contents.concat(buttons),
       },
     },
   });
@@ -1125,10 +1022,7 @@ function sendTransferOptionsFlex(replyToken, userId, pickupTime, totalAmount, me
 function handleDepositCheck(event, userId, pickupTime, activeClient) {
   const summary = getCartSummary(userId);
   if (!summary.list.length || summary.totalAmount <= 0) {
-    return activeClient.replyMessage(event.replyToken, {
-      type: 'text',
-      text: t(userId, 'cartEmpty'),
-    });
+    return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'cartEmpty') });
   }
   return sendPaymentMethodFlex(
     event.replyToken,
@@ -1144,10 +1038,7 @@ async function finalizeOrder(event, userId, pickupTime, paymentStatus, activeCli
   const lang = getUserLang(userId);
   const summary = getCartSummary(userId);
   if (!summary.list.length || summary.totalAmount <= 0) {
-    return activeClient.replyMessage(event.replyToken, {
-      type: 'text',
-      text: t(userId, 'cartEmpty'),
-    });
+    return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'cartEmpty') });
   }
 
   let userName = 'LINE 顧客';
@@ -1156,11 +1047,11 @@ async function finalizeOrder(event, userId, pickupTime, paymentStatus, activeCli
     if (profile && profile.displayName) {
       userName = profile.displayName;
     }
-  } catch (_) {}
+  } catch (e) {}
 
   const now = new Date();
   const orderId =
-    'ORD-' +
+    'MWD' +
     now.getFullYear() +
     String(now.getMonth() + 1).padStart(2, '0') +
     String(now.getDate()).padStart(2, '0') +
@@ -1171,11 +1062,10 @@ async function finalizeOrder(event, userId, pickupTime, paymentStatus, activeCli
   const pickupCode = 'L' + String(linePickupSeq).padStart(3, '0');
   registerPickupCode(pickupCode, 'line_pickup', orderId);
 
-  const kitchenSummaryLines = summary.list.map(function (item) {
+  const summaryLines = summary.list.map(function (item) {
     const subtotal = item.price * item.qty;
     const optText = item.options ? '(' + item.options + ')' : '';
-    const viSuffix = item.name_vi && item.name_vi !== item.name ? ' [' + item.name_vi + ']' : '';
-    return '・[' + item.item_id + '] ' + item.name + viSuffix + optText + ' x ' + item.qty + ' = $' + subtotal;
+    return '· [' + item.item_id + '] ' + formatItemName(item, lang) + optText + ' x' + item.qty + ' - $' + subtotal;
   });
 
   ordersDB.push({
@@ -1191,21 +1081,11 @@ async function finalizeOrder(event, userId, pickupTime, paymentStatus, activeCli
   });
 
   cartDB.delete(userId);
+  pendingDepositDB.delete(userId);
 
   await sendBossWarning(
     orderId,
-    '新訂單：' +
-      userName +
-      ' | 取餐碼：' +
-      pickupCode +
-      ' | 取餐：' +
-      pickupTime +
-      ' | 付款：' +
-      paymentStatus +
-      ' | $' +
-      summary.totalAmount +
-      '\n' +
-      kitchenSummaryLines.join('\n')
+    userName + '｜Code:' + pickupCode + '｜Time:' + pickupTime + '｜Pay:' + paymentStatus + '｜$' + summary.totalAmount
   );
 
   return activeClient.replyMessage(event.replyToken, {
@@ -1218,48 +1098,19 @@ async function finalizeOrder(event, userId, pickupTime, paymentStatus, activeCli
         layout: 'vertical',
         contents: [
           { type: 'text', text: t(userId, 'orderCreated'), weight: 'bold', size: 'lg', color: '#1DB446' },
-          {
-            type: 'text',
-            text: t(userId, 'pickupCodeLabel', { code: pickupCode }),
-            size: 'md',
-            margin: 'md',
-            weight: 'bold',
-            color: '#E63946',
-          },
+          { type: 'text', text: t(userId, 'pickupCodeLabel', { code: pickupCode }), size: 'md', margin: 'md', weight: 'bold', color: '#E63946' },
           { type: 'text', text: t(userId, 'orderIdLabel', { id: orderId }), size: 'xs', color: '#666666', margin: 'xs' },
-          {
-            type: 'text',
-            text: t(userId, 'pickupTimeLabel', { time: formatPickupTime(pickupTime, lang) }),
-            size: 'sm',
-            margin: 'xs',
-            wrap: true,
-          },
-          {
-            type: 'text',
-            text: t(userId, 'payStatusLabel', { status: paymentStatus }),
-            size: 'sm',
-            margin: 'xs',
-            wrap: true,
-          },
+          { type: 'text', text: t(userId, 'pickupTimeLabel', { time: formatPickupTime(pickupTime, lang) }), size: 'sm', margin: 'xs', wrap: true },
+          { type: 'text', text: t(userId, 'payStatusLabel', { status: paymentStatus }), size: 'sm', margin: 'xs', wrap: true },
           { type: 'separator', margin: 'md' },
-          { type: 'text', text: summary.summaryText, size: 'sm', margin: 'md', wrap: true },
-          {
-            type: 'text',
-            text: t(userId, 'totalLabel', { total: summary.totalAmount }),
-            weight: 'bold',
-            size: 'md',
-            margin: 'md',
-          },
+          { type: 'text', text: summaryLines.join('\n'), size: 'sm', margin: 'md', wrap: true },
+          { type: 'text', text: t(userId, 'totalLabel', { total: summary.totalAmount }), weight: 'bold', size: 'md', margin: 'md' },
           {
             type: 'button',
             style: 'secondary',
             margin: 'lg',
             height: 'sm',
-            action: {
-              type: 'postback',
-              label: t(userId, 'cancelOrderBtn'),
-              data: 'action=cancel_order&orderId=' + encodeURIComponent(orderId),
-            },
+            action: { type: 'postback', label: t(userId, 'cancelOrderBtn'), data: 'action=cancel_order&orderId=' + encodeURIComponent(orderId) },
           },
         ],
       },
@@ -1279,34 +1130,28 @@ async function handleEvent(event, activeClient) {
     if (action === 'open_lang') {
       return sendLanguagePickerFlex(event.replyToken, activeClient);
     }
-
     if (action === 'set_lang') {
       const rawLang = params.get('lang');
-const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
+      const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
       userLangDB.set(userId, nextLang);
       return activeClient.replyMessage(event.replyToken, {
         type: 'text',
-        text: nextLang === 'en'
-  ? 'Switched to English! Type "menu" or "search <keyword>" to order.'
-  : t(userId, 'langSwitched'),
+        text: t(userId, 'langSwitched'),
       });
     }
-
     if (action === 'open_menu') {
       return sendCategoryPickerFlex(event.replyToken, userId, activeClient);
     }
-
     if (action === 'menu_page') {
       const cat = params.get('cat') || '全部餐點';
-      const page = Number(params.get('page') || 1);
+      const page = Number(params.get('page')) || 1;
       return sendMenuPageFlex(event.replyToken, userId, cat, page, activeClient);
     }
-
     if (action === 'add_item') {
       const lang = getUserLang(userId);
       const itemId = params.get('item_id');
       const cat = params.get('cat') || '全部餐點';
-      const page = Number(params.get('page') || 1);
+      const page = Number(params.get('page')) || 1;
       const item = menuDB.find(function (m) {
         return m.item_id === itemId && !m.is_sold_out;
       });
@@ -1318,64 +1163,53 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
       }
       addToCart(userId, item, '');
       const summary = getCartSummary(userId);
-  return activeClient.replyMessage(event.replyToken, {
-  type: 'text',
-  text:
-    t(userId, 'addedTitle', { id: item.item_id, name: formatItemName(item, lang) }) +
-    '\n' +
-    t(userId, 'currentTotal', { total: summary.totalAmount }),
-  quickReply: {
-    items: [
-      {
-        type: 'action',
-        action: {
-          type: 'postback',
-          label: lang === 'vi' ? 'Xem thực đơn' : lang === 'en' ? 'Menu' : '繼續看菜單',
-          data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + page,
+      return activeClient.replyMessage(event.replyToken, {
+        type: 'text',
+        text:
+          t(userId, 'addedTitle', { id: item.item_id, name: formatItemName(item, lang) }) +
+          '\n' +
+          t(userId, 'currentTotal', { total: summary.totalAmount }),
+        quickReply: {
+          items: [
+            {
+              type: 'action',
+              action: {
+                type: 'postback',
+                label: lang === 'vi' ? 'Xem thực đơn' : lang === 'en' ? 'Menu' : '繼續看菜單',
+                data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + page,
+              },
+            },
+            {
+              type: 'action',
+              action: {
+                type: 'postback',
+                label: lang === 'vi' ? 'Thanh toán' : lang === 'en' ? 'Checkout' : '去結帳',
+                data: 'action=checkout_time',
+              },
+            },
+          ],
         },
-      },
-      {
-        type: 'action',
-        action: {
-          type: 'postback',
-          label: lang === 'vi' ? 'Thanh toán' : lang === 'en' ? 'Checkout' : '去結帳',
-          data: 'action=checkout_time',
-        },
-      },
-    ],
-  },
-});   
-
+      });
+    }
     if (action === 'clear_cart') {
       cartDB.delete(userId);
       pendingDepositDB.delete(userId);
-      return activeClient.replyMessage(event.replyToken, {
-        type: 'text',
-        text: t(userId, 'cartCleared'),
-      });
+      return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'cartCleared') });
     }
-
     if (action === 'checkout_time') {
       return sendPickupTimeFlex(event.replyToken, userId, activeClient);
     }
-
     if (action === 'select_pickup') {
       const pickupTime = params.get('time') || '15分鐘後';
       return handleDepositCheck(event, userId, pickupTime, activeClient);
     }
-
-    if (action === 'pay_cash') {
+        if (action === 'pay_cash') {
       const pickupTime = params.get('time') || '15分鐘後';
       const confirmedDeposit = params.get('cash_deposit_ok') === '1';
       const summary = getCartSummary(userId);
-
       if (!summary.list.length || summary.totalAmount <= 0) {
-        return activeClient.replyMessage(event.replyToken, {
-          type: 'text',
-          text: t(userId, 'cartEmpty'),
-        });
+        return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'cartEmpty') });
       }
-
       if (summary.totalAmount >= 500 && !confirmedDeposit) {
         const halfDeposit = Math.ceil(summary.totalAmount * 0.5);
         return activeClient.replyMessage(event.replyToken, {
@@ -1387,24 +1221,8 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
               type: 'box',
               layout: 'vertical',
               contents: [
-                {
-                  type: 'text',
-                  text: t(userId, 'cashOver500Title'),
-                  weight: 'bold',
-                  size: 'md',
-                  color: '#E63946',
-                  wrap: true,
-                },
-                {
-                  type: 'text',
-                  text: t(userId, 'cashOver500Msg', {
-                    total: summary.totalAmount,
-                    deposit: halfDeposit,
-                  }),
-                  size: 'sm',
-                  margin: 'md',
-                  wrap: true,
-                },
+                { type: 'text', text: t(userId, 'cashOver500Title'), weight: 'bold', size: 'md', color: '#E63946', wrap: true },
+                { type: 'text', text: t(userId, 'cashOver500Msg', { total: summary.totalAmount, deposit: halfDeposit }), size: 'sm', margin: 'md', wrap: true },
                 {
                   type: 'button',
                   style: 'primary',
@@ -1414,10 +1232,7 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
                   action: {
                     type: 'postback',
                     label: t(userId, 'cashOver500Btn', { deposit: halfDeposit }),
-                    data:
-                      'action=pay_cash&time=' +
-                      encodeURIComponent(pickupTime) +
-                      '&cash_deposit_ok=1',
+                    data: 'action=pay_cash&time=' + encodeURIComponent(pickupTime) + '&cash_deposit_ok=1',
                   },
                 },
                 {
@@ -1436,27 +1251,19 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
           },
         });
       }
-
       const finalPayLabel =
         summary.totalAmount >= 500
-          ? t(userId, 'cashOver500Confirmed', {
-              deposit: Math.ceil(summary.totalAmount * 0.5),
-            })
+          ? t(userId, 'cashOver500Confirmed', { deposit: Math.ceil(summary.totalAmount * 0.5) })
           : t(userId, 'cashPayLabel');
-
       return finalizeOrder(event, userId, pickupTime, finalPayLabel, activeClient);
     }
-
     if (action === 'pay_method') {
       const pickupTime = params.get('time') || '15分鐘後';
-      const method = params.get('method') || '銀行轉帳 / TWQR';
+      const method = params.get('method') || 'bank';
       const isOver500 = params.get('over500') === '1';
       const summary = getCartSummary(userId);
       if (!summary.list.length || summary.totalAmount <= 0) {
-        return activeClient.replyMessage(event.replyToken, {
-          type: 'text',
-          text: t(userId, 'cartEmpty'),
-        });
+        return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'cartEmpty') });
       }
       return sendTransferOptionsFlex(
         event.replyToken,
@@ -1468,17 +1275,15 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
         activeClient
       );
     }
-
     if (action === 'ask_last5') {
       const pickupTime = params.get('time') || '15分鐘後';
-      const payLabel = params.get('label') || '已轉帳';
+      const payLabel = params.get('label') || t(userId, 'transferPaidLabel');
       pendingDepositDB.set(userId, { pickupTime: pickupTime, payLabel: payLabel });
       return activeClient.replyMessage(event.replyToken, {
         type: 'text',
         text: t(userId, 'askLast5', { label: payLabel }),
       });
     }
-
     if (action === 'cancel_order') {
       const cancelId = params.get('orderId') || '';
       const idx = ordersDB.findIndex(function (o) {
@@ -1492,7 +1297,6 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
         text: t(userId, 'orderCanceled', { id: cancelId }),
       });
     }
-
     return Promise.resolve(null);
   }
     if (event.type === 'message' && event.message.type === 'text') {
@@ -1502,21 +1306,13 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
     if (userText === '語言' || userText === '切換語言' || lowerText === 'language' || lowerText === 'ngôn ngữ') {
       return sendLanguagePickerFlex(event.replyToken, activeClient);
     }
-
     if (userText === '中文' || lowerText === 'vi' || lowerText === 'tiếng việt') {
       userLangDB.set(userId, userText === '中文' ? 'zh' : 'vi');
-      return activeClient.replyMessage(event.replyToken, {
-        type: 'text',
-        text: t(userId, 'langSwitched'),
-      });
+      return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'langSwitched') });
     }
-
     if (pendingDepositDB.has(userId)) {
       if (!/^\d{5}$/.test(userText)) {
-        return activeClient.replyMessage(event.replyToken, {
-          type: 'text',
-          text: t(userId, 'invalidLast5'),
-        });
+        return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'invalidLast5') });
       }
       const pending = pendingDepositDB.get(userId);
       pendingDepositDB.delete(userId);
@@ -1524,23 +1320,17 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
         event,
         userId,
         pending.pickupTime,
-        pending.payLabel + '（末五碼：' + userText + '）',
+        pending.payLabel + ' (' + t(userId, 'transferLast5Suffix') + ': ' + userText + ')',
         activeClient
       );
     }
-
     if (userText === '搜尋' || userText === '找餐點' || lowerText === 'search' || lowerText === 'tìm món') {
-      return activeClient.replyMessage(event.replyToken, {
-        type: 'text',
-        text: t(userId, 'searchHint'),
-      });
+      return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'searchHint') });
     }
-
     const searchMatch = userText.match(/^(?:搜尋|找|查|tìm)\s+(.+)$/i);
     if (searchMatch) {
       return sendSearchResultsFlex(event.replyToken, userId, searchMatch[1].trim(), activeClient);
     }
-
     const orderMatch = userText.match(/^(?:點餐|đặt món)\s*#?\s*(\d+)$/i);
     if (orderMatch) {
       const lang = getUserLang(userId);
@@ -1564,30 +1354,20 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
           t(userId, 'currentTotal', { total: summary.totalAmount }),
       });
     }
-
     const verifyMatch = userText.match(/^(?:核銷|掃碼|xác nhận)\s+([A-Za-z0-9-]+)$/i);
     if (verifyMatch) {
       const checkRes = verifyPickupCode(verifyMatch[1], 'manual_test');
       if (checkRes.duplicate) {
-        return activeClient.replyMessage(event.replyToken, {
-          type: 'text',
-          text: '🔔 嗶嗶！重複取餐警告！\n' + checkRes.message,
-        });
+        return activeClient.replyMessage(event.replyToken, { type: 'text', text: '⚠️ 嗶嗶！重複取餐警告！\n' + checkRes.message });
       }
-      return activeClient.replyMessage(event.replyToken, {
-        type: 'text',
-        text: '✅ ' + checkRes.message,
-      });
+      return activeClient.replyMessage(event.replyToken, { type: 'text', text: '✅ ' + checkRes.message });
     }
-
     if (userText === '我要點餐' || userText === '菜單' || lowerText === 'menu' || lowerText === 'đặt món') {
       return sendCategoryPickerFlex(event.replyToken, userId, activeClient);
     }
-
     if (userText === '購物車' || lowerText === 'cart' || lowerText === 'giỏ hàng') {
       return sendCartFlex(event.replyToken, userId, t(userId, 'cartTitle'), activeClient);
     }
-
     if (
       userText === '去結帳' ||
       userText === '結帳' ||
@@ -1597,7 +1377,6 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
     ) {
       return sendPickupTimeFlex(event.replyToken, userId, activeClient);
     }
-
     if (
       userText === '查詢訂單' ||
       lowerText === 'order status' ||
@@ -1609,20 +1388,17 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
         return o.user_id === userId;
       });
       if (myOrders.length === 0) {
-        return activeClient.replyMessage(event.replyToken, {
-          type: 'text',
-          text: t(userId, 'noOrderYet'),
-        });
+        return activeClient.replyMessage(event.replyToken, { type: 'text', text: t(userId, 'noOrderYet') });
       }
       const latest = myOrders[myOrders.length - 1];
       const lang = getUserLang(userId);
-      const itemsText = latest.items_detail
+      const itemsList = Array.isArray(latest.items_detail) ? latest.items_detail : [];
+      const itemsText = itemsList
         .map(function (item) {
           const opt = item.options ? '(' + item.options + ')' : '';
-          return '・' + formatItemName(item, lang) + opt + ' x ' + item.qty + ' = $' + item.price * item.qty;
+          return '· ' + formatItemName(item, lang) + opt + ' x' + item.qty + ' - $' + item.price * item.qty;
         })
         .join('\n');
-
       return activeClient.replyMessage(event.replyToken, {
         type: 'flex',
         altText: t(userId, 'latestOrderTitle'),
@@ -1633,66 +1409,30 @@ const nextLang = ['zh', 'en', 'vi'].includes(rawLang) ? rawLang : 'zh';
             layout: 'vertical',
             contents: [
               { type: 'text', text: t(userId, 'latestOrderTitle'), weight: 'bold', size: 'lg', color: '#1DB446' },
-              {
-                type: 'text',
-                text: t(userId, 'pickupCodeLabel', { code: latest.pickup_code || latest.order_id }),
-                size: 'md',
-                margin: 'md',
-                weight: 'bold',
-                color: '#E63946',
-              },
-              {
-                type: 'text',
-                text: t(userId, 'orderIdLabel', { id: latest.order_id }),
-                size: 'xs',
-                color: '#666666',
-                margin: 'xs',
-              },
-              {
-                type: 'text',
-                text: t(userId, 'pickupTimeLabel', { time: formatPickupTime(latest.pickup_time, lang) }),
-                size: 'sm',
-                margin: 'xs',
-                wrap: true,
-              },
-              {
-                type: 'text',
-                text: t(userId, 'payStatusLabel', { status: latest.payment_status }),
-                size: 'sm',
-                margin: 'xs',
-                wrap: true,
-              },
+              { type: 'text', text: t(userId, 'pickupCodeLabel', { code: latest.pickup_code || latest.order_id }), size: 'md', margin: 'md', weight: 'bold', color: '#E63946' },
+              { type: 'text', text: t(userId, 'orderIdLabel', { id: latest.order_id }), size: 'xs', color: '#666666', margin: 'xs' },
+              { type: 'text', text: t(userId, 'pickupTimeLabel', { time: formatPickupTime(latest.pickup_time, lang) }), size: 'sm', margin: 'xs', wrap: true },
+              { type: 'text', text: t(userId, 'payStatusLabel', { status: latest.payment_status }), size: 'sm', margin: 'xs', wrap: true },
               { type: 'separator', margin: 'md' },
               { type: 'text', text: itemsText, size: 'sm', margin: 'md', wrap: true },
-              {
-                type: 'text',
-                text: t(userId, 'totalLabel', { total: latest.total_amount }),
-                weight: 'bold',
-                size: 'md',
-                margin: 'md',
-              },
+              { type: 'text', text: t(userId, 'totalLabel', { total: latest.total_amount }), weight: 'bold', size: 'md', margin: 'md' },
               {
                 type: 'button',
                 style: 'secondary',
                 margin: 'lg',
                 height: 'sm',
-                action: {
-                  type: 'postback',
-                  label: t(userId, 'cancelOrderBtn'),
-                  data: 'action=cancel_order&orderId=' + encodeURIComponent(latest.order_id),
-                },
+                action: { type: 'postback', label: t(userId, 'cancelOrderBtn'), data: 'action=cancel_order&orderId=' + encodeURIComponent(latest.order_id) },
               },
             ],
           },
         },
       });
     }
-
-    return Promise.resolve(null);
   }
 
   return Promise.resolve(null);
 }
+
 app.post('/callback', express.raw({ type: 'application/json' }), function (req, res) {
   const signature = req.headers['x-line-signature'];
   const rawBody = req.body;
@@ -1714,15 +1454,15 @@ app.post('/callback', express.raw({ type: 'application/json' }), function (req, 
   const events = Array.isArray(body.events) ? body.events : [];
 
   Promise.all(events.map((ev) => handleEvent(ev, activeClient)))
-    .then(function (result) {
+    .then((result) => {
       res.json(result);
     })
-    .catch(function (err) {
+    .catch((err) => {
       console.error(err);
       res.status(500).end();
     });
 });
-} 
+
 const port = process.env.PORT || 3000;
 app.listen(port, function () {
   console.log('Server is running on port ' + port);

@@ -517,25 +517,62 @@ function getCartSummary(userId) {
 }
 
 function sendLanguagePickerFlex(replyToken, activeClient) {
+  const heroUrl =
+    process.env.MENU_HERO_IMAGE_URL ||
+    'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80';
+
   return activeClient.replyMessage(replyToken, {
     type: 'flex',
-    altText: '選擇語言 / Chọn ngôn ngữ',
+    altText: '選擇語言 / Select language / Chọn ngôn ngữ',
     contents: {
       type: 'bubble',
+      hero: {
+        type: 'image',
+        url: heroUrl,
+        size: 'full',
+        aspectRatio: '20:13',
+        aspectMode: 'cover',
+      },
       body: {
         type: 'box',
         layout: 'vertical',
+        paddingAll: '16px',
         contents: [
-          { type: 'text', text: '請選擇點餐語言', weight: 'bold', size: 'md', color: '#1DB446' },
-          { type: 'text', text: 'Vui lòng chọn ngôn ngữ đặt món', size: 'xs', color: '#666666', margin: 'xs' },
-          { type: 'text', text: 'Please select your language', size: 'xs', color: '#666666', margin: 'xs' },
+          {
+            type: 'text',
+            text: 'MWD BREAKFAST',
+            weight: 'bold',
+            size: 'xs',
+            color: '#1DB446',
+          },
+          {
+            type: 'text',
+            text: '請選擇點餐語言',
+            weight: 'bold',
+            size: 'lg',
+            color: '#1E293B',
+            margin: 'xs',
+          },
+          {
+            type: 'text',
+            text: 'Please select your language · Chọn ngôn ngữ đặt món',
+            size: 'xs',
+            color: '#64748B',
+            margin: 'xs',
+            wrap: true,
+          },
+          { type: 'separator', margin: 'md' },
           {
             type: 'button',
             style: 'primary',
             color: '#1DB446',
             margin: 'md',
             height: 'sm',
-            action: { type: 'postback', label: 'tw 繁體中文', data: 'action=set_lang&lang=zh' },
+            action: {
+              type: 'postback',
+              label: '🇹🇼 繁體中文',
+              data: 'action=set_lang&lang=zh',
+            },
           },
           {
             type: 'button',
@@ -543,7 +580,11 @@ function sendLanguagePickerFlex(replyToken, activeClient) {
             color: '#2B6CB0',
             margin: 'sm',
             height: 'sm',
-            action: { type: 'postback', label: 'English', data: 'action=set_lang&lang=en' },
+            action: {
+              type: 'postback',
+              label: '🇺🇸 English',
+              data: 'action=set_lang&lang=en',
+            },
           },
           {
             type: 'button',
@@ -551,7 +592,11 @@ function sendLanguagePickerFlex(replyToken, activeClient) {
             color: '#E63946',
             margin: 'sm',
             height: 'sm',
-            action: { type: 'postback', label: 'vn Tiếng Việt', data: 'action=set_lang&lang=vi' },
+            action: {
+              type: 'postback',
+              label: '🇻🇳 Tiếng Việt',
+              data: 'action=set_lang&lang=vi',
+            },
           },
         ],
       },

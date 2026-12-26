@@ -189,14 +189,14 @@ const i18n = {
     nextPage: 'Trang sau',
     switchCat: 'Đổi danh mục / Combo',
     goCheckout: 'Chọn giờ lấy món',
-    searchHint: 'Nhập "tìm từ khóa" hoặc "搜尋 關鍵字" để tìm món (VD: tìm gà).',
+    searchHint: 'Nhập "tìm từ khóa" để tìm món (VD: tìm gà).',
     searchNoResult: 'Không tìm thấy món nào khớp "{keyword}". Hãy thử từ khóa khác hoặc nhập "Đặt món".',
     searchResultTitle: 'Kết quả tìm "{keyword}" ({count} món)',
     addedTitle: 'Đã thêm vào giỏ: #{id} {name} x1',
     currentTotal: 'Tổng tạm tính: ${total}',
     continueMenu: 'Xem tiếp thực đơn',
     checkoutTimeBtn: 'Chọn giờ lấy & Thanh toán',
-    cartEmpty: 'Giỏ hàng đang trống! Nhập "Đặt món" hoặc "我要點餐" để chọn món.',
+    cartEmpty: 'Giỏ hàng đang trống! Nhập "Đặt món" để chọn món.',
     cartTitle: 'Giỏ hàng hiện tại',
     totalLabel: 'Tổng cộng: ${total}',
     clearCartBtn: 'Xóa giỏ hàng',
@@ -1615,7 +1615,7 @@ async function handleEvent(event, activeClient) {
       }
       return activeClient.replyMessage(event.replyToken, { type: 'text', text: '✅ ' + checkRes.message });
     }
-    if (userText === '我要點餐' || userText === '菜單' || lowerText === 'menu' || lowerText === 'đặt món') {
+   if (userText === '我要點餐' || userText === '菜單' || lowerText === 'menu' || lowerText === 'đặt món') {
       return sendCategoryPickerFlex(event.replyToken, userId, activeClient);
     }
     if (userText === '購物車' || lowerText === 'cart' || lowerText === 'giỏ hàng') {

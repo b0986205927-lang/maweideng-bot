@@ -604,8 +604,16 @@ function sendLanguagePickerFlex(replyToken, activeClient) {
   });
 }
 
+function getMenuHeroUrl() {
+  return (
+    process.env.MENU_HERO_IMAGE_URL ||
+    'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80'
+  );
+}
+
 function sendCategoryPickerFlex(replyToken, userId, activeClient) {
   const lang = getUserLang(userId);
+  const heroUrl = getMenuHeroUrl();
   const catButtons = ['全部餐點'].concat(categoriesList).map(function (cat) {
     return {
       type: 'button',
@@ -620,19 +628,219 @@ function sendCategoryPickerFlex(replyToken, userId, activeClient) {
       },
     };
   });
+
   return activeClient.replyMessage(replyToken, {
     type: 'flex',
     altText: t(userId, 'menuTitle', { count: menuDB.length }),
     contents: {
       type: 'bubble',
+      hero: {
+        type: 'image',
+        url: heroUrl,
+        size: 'full',
+        aspectRatio: '20:13',
+        aspectMode: 'cover',
+      },
       body: {
         type: 'box',
         layout: 'vertical',
+        paddingAll: '16px',
         contents: [
-          { type: 'text', text: t(userId, 'menuTitle', { count: menuDB.length }), weight: 'bold', size: 'md', color: '#1DB446', wrap: true },
-          { type: 'text', text: t(userId, 'menuHint'), size: 'xs', color: '#666666', margin: 'xs', wrap: true },
+          {
+            type: 'text',
+            text: 'MWD BREAKFAST',
+            weight: 'bold',
+            size: 'xs',
+            color: '#1DB446',
+          },
+          {
+            type: 'text',
+            text: t(userId, 'menuTitle', { count: menuDB.length }),
+            weight: 'bold',
+            size: 'md',
+            color: '#1E293B',
+            margin: 'xs',
+            wrap: true,
+          },
+          {
+            type: 'text',
+            text: t(userId, 'menuHint'),
+            size: 'xs',
+            color: '#64748B',
+            margin: 'xs',
+            wrap: true,
+          },
           { type: 'separator', margin: 'md' },
         ].concat(catButtons),
+      },
+    },
+  });
+}
+
+function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
+  const lang = getUserLang(userId);
+  const heroUrl = getMenuHeroUrl();
+  const cat = category || '全部餐點';
+  const filtered =
+    cat === '全部餐點'
+      ? menuDB
+      : menuDB.filter(function (m) {
+          return m.category === cat;
+        });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(Math.max(1, Number(page) || 1), totalPages);
+  const startIdx = (safePage - 1) * ITEMS_PER_PAGE;
+  const pageItems = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+  const itemBoxes = pageItems.map(function (m) {
+    const itemLabel = formatItemName(m, lang);
+    const catLabel = formatCategoryName(m.category, lang);
+   const btnLabel = m.is_sold_out ? t(userId, 'soldOutBtn') : (lang === 'vi' ? '+' : t(userId, 'addBtn'));
+    const btnFlex = btnLabel === '+' ? 0 : 1;
+
+    return {
+      type: 'box',
+      layout: 'horizontal',
+      alignItems: 'center',
+      spacing: 'sm',
+      margin: 'md',
+      contents: [
+        {
+          type: 'box',
+          layout: 'vertical',
+          flex: 3,
+          contents: [
+            {
+              type: 'text',
+              text: '#' + m.item_id + ' ' + itemLabel,
+              weight: 'bold',
+              size: 'xs',
+              color: '#1E293B',
+              wrap: true,
+            },
+            {
+              type: 'text',
+              text: m.is_sold_out ? t(userId, 'soldOutText') : '$' + m.price + ' · ' + catLabel,
+              size: 'xs',
+              color: m.is_sold_out ? '#E63946' : '#64748B',
+              margin: 'xs',
+              wrap: true,
+            },
+          ],
+        },
+        {
+          type: 'button',
+          style: m.is_sold_out ? 'secondary' : 'primary',
+          color: m.is_sold_out ? '#CBD5E1' : '#1DB446',
+          height: 'sm',
+          flex: btnFlex,
+          action: {
+            type: 'postback',
+            label: btnLabel,
+            data:
+              'action=add_item&item_id=' +
+              encodeURIComponent(m.item_id) +
+              '&cat=' +
+              encodeURIComponent(cat) +
+              '&page=' +
+              safePage,
+          },
+        },
+      ],
+    };
+  });
+
+  const navButtons = [];
+  if (safePage > 1) {
+    navButtons.push({
+      type: 'button',
+      style: 'secondary',
+      height: 'sm',
+      flex: 1,
+      action: {
+        type: 'postback',
+        label: t(userId, 'prevPage'),
+        data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + (safePage - 1),
+      },
+    });
+  }
+  if (safePage < totalPages) {
+    navButtons.push({
+      type: 'button',
+      style: 'secondary',
+      height: 'sm',
+      flex: 1,
+      action: {
+        type: 'postback',
+        label: t(userId, 'nextPage'),
+        data: 'action=menu_page&cat=' + encodeURIComponent(cat) + '&page=' + (safePage + 1),
+      },
+    });
+  }
+
+  const footerContents = [];
+  if (navButtons.length > 0) {
+    footerContents.push({
+      type: 'box',
+      layout: 'horizontal',
+      spacing: 'sm',
+      margin: 'md',
+      contents: navButtons,
+    });
+  }
+  footerContents.push({
+    type: 'button',
+    style: 'secondary',
+    margin: 'sm',
+    height: 'sm',
+    action: { type: 'postback', label: t(userId, 'switchCat'), data: 'action=open_menu' },
+  });
+  footerContents.push({
+    type: 'button',
+    style: 'primary',
+    color: '#1DB446',
+    margin: 'sm',
+    height: 'sm',
+    action: { type: 'postback', label: t(userId, 'goCheckout'), data: 'action=checkout_time' },
+  });
+
+  return activeClient.replyMessage(replyToken, {
+    type: 'flex',
+    altText: formatCategoryName(cat, lang) + ' (' + safePage + '/' + totalPages + ')',
+    contents: {
+      type: 'bubble',
+      hero: {
+        type: 'image',
+        url: heroUrl,
+        size: 'full',
+        aspectRatio: '20:13',
+        aspectMode: 'cover',
+      },
+      body: {
+        type: 'box',
+        layout: 'vertical',
+        paddingAll: '16px',
+        contents: [
+          {
+            type: 'text',
+            text: 'MWD BREAKFAST',
+            weight: 'bold',
+            size: 'xs',
+            color: '#1DB446',
+          },
+          {
+            type: 'text',
+            text: formatCategoryName(cat, lang) + ' (' + safePage + '/' + totalPages + ')',
+            weight: 'bold',
+            size: 'md',
+            color: '#1E293B',
+            margin: 'xs',
+            wrap: true,
+          },
+          { type: 'separator', margin: 'md' },
+        ]
+          .concat(itemBoxes)
+          .concat(footerContents),
       },
     },
   });
@@ -681,7 +889,7 @@ function sendMenuPageFlex(replyToken, userId, category, page, activeClient) {
           flex: 1,
           action: {
             type: 'postback',
-            label: m.is_sold_out ? t(userId, 'soldOutBtn') : t(userId, 'addBtn'),
+          label: m.is_sold_out ? t(userId, 'soldOutBtn') : (lang === 'vi' ? '+' : t(userId, 'addBtn')),
             data:
               'action=add_item&item_id=' +
               encodeURIComponent(m.item_id) +
@@ -812,7 +1020,7 @@ function sendSearchResultsFlex(replyToken, userId, keyword, activeClient) {
           flex: 1,
           action: {
             type: 'postback',
-            label: m.is_sold_out ? t(userId, 'soldOutBtn') : t(userId, 'addBtn'),
+           label: m.is_sold_out ? t(userId, 'soldOutBtn') : (lang === 'vi' ? '+' : t(userId, 'addBtn')),
             data: 'action=add_item&item_id=' + encodeURIComponent(m.item_id) + '&cat=' + encodeURIComponent(m.category) + '&page=1',
           },
         },
